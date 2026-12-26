@@ -27,6 +27,7 @@ import { ReviewCarousel } from "@/components/review-carousel";
 import { FloatingActions, SocialButtons, facebookUrl, instagramUrl } from "@/components/social-buttons";
 import { serviceSlug, services } from "@/lib/services";
 import { useScrollReveal } from "@/lib/use-scroll-reveal";
+import { useSmoothAnchors } from "@/lib/use-smooth-anchors";
 
 export const Route = createFileRoute("/")({
   head: () => ({
@@ -248,6 +249,7 @@ function Logo() {
 function Index() {
   const [menuOpen, setMenuOpen] = useState(false);
   useScrollReveal();
+  const onAnchorClick = useSmoothAnchors();
   const [enquiryUrl, setEnquiryUrl] = useState<string | null>(null);
 
   const submitForm = (event: FormEvent<HTMLFormElement>) => {
@@ -259,7 +261,7 @@ function Index() {
   };
 
   return (
-    <main id="top" className="min-h-screen overflow-x-hidden bg-background text-foreground">
+    <main id="top" className="min-h-screen overflow-x-hidden bg-background text-foreground" onClick={onAnchorClick}>
       <header className="site-header">
         <div className="site-shell flex h-full items-center justify-between">
           <Logo />
