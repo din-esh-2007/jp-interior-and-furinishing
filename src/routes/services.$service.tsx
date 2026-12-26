@@ -5,6 +5,7 @@ import { ServiceGallery } from "@/components/service-gallery";
 import { FloatingActions } from "@/components/social-buttons";
 import { serviceGalleries, serviceVideos } from "@/lib/service-galleries";
 import { findService } from "@/lib/services";
+import { useScrollReveal } from "@/lib/use-scroll-reveal";
 
 export const Route = createFileRoute("/services/$service")({
   loader: ({ params }) => {
@@ -32,6 +33,7 @@ export const Route = createFileRoute("/services/$service")({
 function ServicePage() {
   const { name, gallery } = Route.useLoaderData();
   const photos = serviceGalleries[gallery] ?? [];
+  useScrollReveal();
 
   return (
     <main className="service-page min-h-screen bg-background text-foreground">

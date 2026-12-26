@@ -26,6 +26,7 @@ import { PhotoLightbox } from "@/components/photo-lightbox";
 import { ReviewCarousel } from "@/components/review-carousel";
 import { FloatingActions, SocialButtons, facebookUrl, instagramUrl } from "@/components/social-buttons";
 import { serviceSlug, services } from "@/lib/services";
+import { useScrollReveal } from "@/lib/use-scroll-reveal";
 
 export const Route = createFileRoute("/")({
   head: () => ({
@@ -246,6 +247,7 @@ function Logo() {
 
 function Index() {
   const [menuOpen, setMenuOpen] = useState(false);
+  useScrollReveal();
   const [enquiryUrl, setEnquiryUrl] = useState<string | null>(null);
 
   const submitForm = (event: FormEvent<HTMLFormElement>) => {
