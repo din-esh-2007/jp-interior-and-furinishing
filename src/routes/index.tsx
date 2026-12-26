@@ -1,9 +1,11 @@
 import { Link, createFileRoute } from "@tanstack/react-router";
 import {
   ArrowDown,
+  ArrowLeft,
   ArrowRight,
   Clock3,
   Facebook,
+  Images,
   Instagram,
   MapPin,
   Menu,
@@ -20,10 +22,8 @@ import aboutImage from "@/assets/jp-studio-about.jpg";
 import servicesSheet from "@/assets/jp-services-sheet.jpg";
 import materialsImage from "@/assets/jp-materials.jpg";
 import portfolioSheet from "@/assets/jp-portfolio-sheet.jpg";
-import tealCurtains from "@/assets/recent-work/teal-curtains.jpg";
-import teddyBearCurtains from "@/assets/recent-work/teddy-bear-curtains.jpg";
-import greenBlind from "@/assets/recent-work/green-blind.jpg";
-import pinkCurtains from "@/assets/recent-work/pink-curtains.jpg";
+import { PhotoLightbox } from "@/components/photo-lightbox";
+import { ReviewCarousel } from "@/components/review-carousel";
 import { FloatingActions, SocialButtons, facebookUrl, instagramUrl } from "@/components/social-buttons";
 import { serviceSlug, services } from "@/lib/services";
 
@@ -143,37 +143,74 @@ const reviews: Review[] = [
   },
 ];
 
-// Photos of our own completed jobs, not linked to a particular review.
-const recentWork = [
-  { image: tealCurtains, name: "Teal pleated curtains" },
-  { image: teddyBearCurtains, name: "Children's room curtains" },
-  { image: greenBlind, name: "Green woven blind" },
-  { image: pinkCurtains, name: "Pink satin curtains" },
-];
-
 const starOnlyReviews = ["Palaniswami", "Shiv", "Sriram Rajagopalan", "M.J.T Pandi", "Craig Moreyra", "Ganga Raja"];
 
-// Photos placed in src/assets/reviews/<customer-name>/ appear on that customer's review.
-const reviewPhotos = Object.entries(
-  import.meta.glob<string>("../assets/reviews/*/*.{jpg,jpeg,png,webp,JPG,JPEG,PNG}", {
-    eager: true,
-    query: "?url",
-    import: "default",
-  }),
-);
+// Customers' photos: src/assets/reviews/<customer-name>/NN.jpg with a square NN-thumb.jpg beside each.
+const reviewImages = import.meta.glob<string>("../assets/reviews/*/*.jpg", {
+  eager: true,
+  query: "?url",
+  import: "default",
+});
 
-function ReviewPhotos({ name }: { name: string }) {
-  const folder = `/reviews/${name.toLowerCase().replaceAll(" ", "-")}/`;
-  const photos = reviewPhotos.filter(([path]) => path.includes(folder));
-  if (photos.length === 0) return null;
+function getReviewPhotos(name: string) {
+  const folder = `../assets/reviews/${name.toLowerCase().replaceAll(" ", "-")}/`;
+  return Object.keys(reviewImages)
+    .filter((path) => path.startsWith(folder) && !path.endsWith("-thumb.jpg"))
+    .sort()
+    .map((path, index) => ({
+      full: reviewImages[path]!,
+      thumb: reviewImages[path.replace(".jpg", "-thumb.jpg")] ?? reviewImages[path]!,
+      alt: `${name}'s project, photo ${index + 1}`,
+    }));
+}
+
+// The front shows the review; tapping it flips the card to the customer's photos, if there are any.
+// `copy` marks the repeat used for looping: it can be tapped, but keyboards and screen readers skip it.
+function ReviewCard({ review, copy = false }: { review: Review; copy?: boolean }) {
+  const [flipped, setFlipped] = useState(false);
+  const [active, setActive] = useState<number | null>(null);
+  const photos = getReviewPhotos(review.name);
+  const tabIndex = copy ? -1 : undefined;
+  const photoCount = `${photos.length} ${photos.length === 1 ? "photo" : "photos"}`;
+
   return (
-    <div className="review-photos">
-      {photos.map(([path, url], index) => (
-        <a key={path} href={url} target="_blank" rel="noreferrer">
-          <img src={url} alt={`${name}'s project, photo ${index + 1}`} loading="lazy" />
-        </a>
-      ))}
-    </div>
+    <article className={`review-card${copy ? " review-copy" : ""}${flipped ? " is-flipped" : ""}`} aria-hidden={copy || undefined}>
+      <div className="review-card-inner">
+        <div className="review-face" inert={flipped}>
+          <Stars count={review.stars ?? 5} />
+          {"quote" in review ? <blockquote>“{review.quote}”</blockquote> : <p className="review-summary">{review.summary}</p>}
+          {review.reply && <p className="review-reply"><strong>Our reply</strong> {review.reply}</p>}
+          {photos.length > 0 && (
+            <button type="button" className="review-flip" tabIndex={tabIndex} onClick={() => setFlipped(true)} aria-label={`See ${photoCount} from ${review.name}`}>
+              <Images size={17} aria-hidden="true" /> Tap to see {photoCount}
+            </button>
+          )}
+          <footer>
+            <span className="review-avatar" aria-hidden="true">{review.name[0]}</span>
+            <div>
+              <strong>{review.name}</strong>
+              <span>{review.project}</span>
+            </div>
+          </footer>
+        </div>
+        {photos.length > 0 && (
+          <div className="review-face review-back" inert={!flipped}>
+            <div className="review-back-bar">
+              <strong>{review.name}</strong>
+              <button type="button" tabIndex={tabIndex} onClick={() => setFlipped(false)}><ArrowLeft size={15} aria-hidden="true" /> Review</button>
+            </div>
+            <div className={`review-photos${photos.length === 1 ? " few" : ""}`}>
+              {photos.map((photo, index) => (
+                <button type="button" key={photo.full} tabIndex={tabIndex} onClick={() => setActive(index)} aria-label={`View larger: ${photo.alt}`}>
+                  <img src={photo.thumb} alt="" width={520} height={520} loading="lazy" />
+                </button>
+              ))}
+            </div>
+            <PhotoLightbox photos={photos} active={active} onChange={setActive} />
+          </div>
+        )}
+      </div>
+    </article>
   );
 }
 
@@ -405,36 +442,9 @@ function Index() {
             <p className="eyebrow">Client stories</p>
             <div className="rating-lockup"><strong>4.8</strong><span><span className="stars">★★★★★</span><small>Based on 18 Google reviews</small></span></div>
           </div>
-          <div className="recent-work">
-            <h3>Recent work</h3>
-            <div className="recent-work-grid">
-              {recentWork.map((item) => (
-                <figure key={item.name}>
-                  <a href={item.image} target="_blank" rel="noreferrer">
-                    <img src={item.image} alt={item.name} loading="lazy" />
-                  </a>
-                  <figcaption>{item.name}</figcaption>
-                </figure>
-              ))}
-            </div>
-          </div>
-          <div className="reviews-grid">
-            {reviews.map((review) => (
-              <article className="review-card" key={review.name}>
-                <Stars count={review.stars ?? 5} />
-                {"quote" in review ? <blockquote>“{review.quote}”</blockquote> : <p className="review-summary">{review.summary}</p>}
-                {review.reply && <p className="review-reply"><strong>Our reply</strong> {review.reply}</p>}
-                <ReviewPhotos name={review.name} />
-                <footer>
-                  <span className="review-avatar" aria-hidden="true">{review.name[0]}</span>
-                  <div>
-                    <strong>{review.name}</strong>
-                    <span>{review.project}</span>
-                  </div>
-                </footer>
-              </article>
-            ))}
-          </div>
+          <ReviewCarousel copy={reviews.map((review) => <ReviewCard key={`${review.name}-copy`} review={review} copy />)}>
+            {reviews.map((review) => <ReviewCard key={review.name} review={review} />)}
+          </ReviewCarousel>
           <ul className="star-reviews" aria-label="Customers who left a star rating">
             {starOnlyReviews.map((name) => (
               <li key={name}>

@@ -1,6 +1,5 @@
-import * as DialogPrimitive from "@radix-ui/react-dialog";
-import { ArrowLeft, ChevronLeft, ChevronRight, X } from "lucide-react";
 import { useEffect, useRef, useState } from "react";
+import { PhotoLightbox } from "@/components/photo-lightbox";
 import type { GalleryPhoto, GalleryVideo } from "@/lib/service-galleries";
 
 type ServiceGalleryProps = {
@@ -10,28 +9,12 @@ type ServiceGalleryProps = {
 
 export function ServiceGallery({ photos, video }: ServiceGalleryProps) {
   const [active, setActive] = useState<number | null>(null);
-  const count = photos.length;
   const videoRef = useRef<HTMLVideoElement>(null);
-
-  const step = (delta: number) =>
-    setActive((current) => (current === null ? current : (current + delta + count) % count));
-
-  useEffect(() => {
-    if (active === null) return;
-    const onKey = (event: KeyboardEvent) => {
-      if (event.key === "ArrowRight") step(1);
-      if (event.key === "ArrowLeft") step(-1);
-    };
-    window.addEventListener("keydown", onKey);
-    return () => window.removeEventListener("keydown", onKey);
-  });
 
   // Stop the music when a photo is opened over the video.
   useEffect(() => {
     if (active !== null) videoRef.current?.pause();
   }, [active]);
-
-  const current = active === null ? undefined : photos[active];
 
   return (
     <>
@@ -62,36 +45,7 @@ export function ServiceGallery({ photos, video }: ServiceGalleryProps) {
       </div>
       <p className="gallery-credit">Inspiration imagery via Unsplash.</p>
 
-      <DialogPrimitive.Root open={current !== undefined} onOpenChange={(open) => !open && setActive(null)}>
-        <DialogPrimitive.Portal>
-          {current && (
-            <DialogPrimitive.Content className="gallery-lightbox" aria-describedby={undefined}>
-              <DialogPrimitive.Title className="sr-only">{current.alt}</DialogPrimitive.Title>
-              <div className="gallery-lightbox-bar">
-                <button type="button" className="gallery-back" onClick={() => setActive(null)}>
-                  <ArrowLeft size={17} /> All photos
-                </button>
-                <span>
-                  {active! + 1} / {count}
-                </span>
-                <DialogPrimitive.Close className="gallery-icon-button" aria-label="Close photo">
-                  <X size={20} />
-                </DialogPrimitive.Close>
-              </div>
-              <figure className="gallery-figure">
-                <img key={current.full} src={current.full} alt={current.alt} />
-                <figcaption>{current.alt}</figcaption>
-              </figure>
-              <button type="button" className="gallery-nav gallery-prev" onClick={() => step(-1)} aria-label="Previous photo">
-                <ChevronLeft size={26} />
-              </button>
-              <button type="button" className="gallery-nav gallery-next" onClick={() => step(1)} aria-label="Next photo">
-                <ChevronRight size={26} />
-              </button>
-            </DialogPrimitive.Content>
-          )}
-        </DialogPrimitive.Portal>
-      </DialogPrimitive.Root>
+      <PhotoLightbox photos={photos} active={active} onChange={setActive} />
     </>
   );
 }
