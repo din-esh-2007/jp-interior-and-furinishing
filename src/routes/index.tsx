@@ -261,7 +261,7 @@ function Index() {
   };
 
   return (
-    <main id="top" className="min-h-screen overflow-x-hidden bg-background text-foreground" onClick={onAnchorClick}>
+    <main id="top" className="min-h-screen overflow-x-clip bg-background text-foreground" onClick={onAnchorClick}>
       <header className="site-header">
         <div className="site-shell flex h-full items-center justify-between">
           <Logo />
