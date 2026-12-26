@@ -116,7 +116,7 @@ export const serviceGalleries: Record<string, GalleryPhoto[]> = {
     photo("tv", 4, "A living room with a couch, coffee table and television"),
     photo("tv", 5, "A living room filled with furniture and a flat screen tv"),
     photo("tv", 6, "Modern living room with sectional sofa and television"),
-    photo("tv", 7, "A living room with a couch and a table"),
+    photo("wallpaper", 4, "Wall-mounted TV with a white and wood TV unit"),
     photo("tv", 8, "A room with a couch and a tv"),
     photo("tv", 9, "A room with a tv and a shelf with books"),
     photo("tv", 10, "A living room with a couch, coffee table and television"),

@@ -1,4 +1,4 @@
-import { createFileRoute } from "@tanstack/react-router";
+import { Link, createFileRoute } from "@tanstack/react-router";
 import {
   ArrowDown,
   ArrowRight,
@@ -20,25 +20,12 @@ import aboutImage from "@/assets/jp-studio-about.jpg";
 import servicesSheet from "@/assets/jp-services-sheet.jpg";
 import materialsImage from "@/assets/jp-materials.jpg";
 import portfolioSheet from "@/assets/jp-portfolio-sheet.jpg";
-// Service photos from Unsplash (free under the Unsplash License):
-// TV unit: Studio Archifiction · Pooja unit: Ashish R. Mishra · Exterior: Ярослав Алексеенко
-// Vinyl flooring: Clay Banks · Wood flooring: Francesca Tosolini · Civil: Etienne Girardet
-import tvUnitImage from "@/assets/service-tv-unit.jpg";
-import poojaUnitImage from "@/assets/service-pooja-unit.jpg";
-import exteriorImage from "@/assets/service-exterior.jpg";
-import vinylFlooringImage from "@/assets/service-vinyl-flooring.jpg";
-import woodFlooringImage from "@/assets/service-wood-flooring.jpg";
-import civilImage from "@/assets/service-civil.jpg";
-import grassFlooringImage from "@/assets/service-grass-flooring.jpg";
-import wallpaperImage from "@/assets/service-wallpaper.jpg";
-import blindsImage from "@/assets/service-blinds.jpg";
 import tealCurtains from "@/assets/recent-work/teal-curtains.jpg";
 import teddyBearCurtains from "@/assets/recent-work/teddy-bear-curtains.jpg";
 import greenBlind from "@/assets/recent-work/green-blind.jpg";
 import pinkCurtains from "@/assets/recent-work/pink-curtains.jpg";
-import { ServiceGallery } from "@/components/service-gallery";
 import { FloatingActions, SocialButtons, facebookUrl, instagramUrl } from "@/components/social-buttons";
-import { serviceGalleries, serviceVideos } from "@/lib/service-galleries";
+import { serviceSlug, services } from "@/lib/services";
 
 export const Route = createFileRoute("/")({
   head: () => ({
@@ -62,28 +49,6 @@ export const Route = createFileRoute("/")({
   }),
   component: Index,
 });
-
-// Each tile shows either a crop of the services sheet (`position`) or its own photo (`image`),
-// and opens the photo gallery stored under `gallery` in serviceGalleries.
-type Service = { name: string; number: string; gallery: string; position?: string; image?: string };
-
-const services: Service[] = [
-  { name: "Modular Kitchens", number: "01", gallery: "kitchen", position: "sheet-1" },
-  { name: "Curtains & Blinds", number: "02", gallery: "curtains", position: "sheet-2" },
-  { name: "Sofas & Upholstery", number: "03", gallery: "sofas", position: "sheet-3" },
-  { name: "Wardrobes", number: "04", gallery: "wardrobes", position: "sheet-4" },
-  { name: "False Ceiling & Lighting", number: "05", gallery: "ceiling", position: "sheet-5" },
-  { name: "Complete Home Interiors", number: "06", gallery: "interiors", position: "sheet-6" },
-  { name: "TV Units", number: "07", gallery: "tv", image: tvUnitImage },
-  { name: "Pooja Units", number: "08", gallery: "pooja", image: poojaUnitImage },
-  { name: "Exterior", number: "09", gallery: "exterior", image: exteriorImage },
-  { name: "Vinyl Flooring", number: "10", gallery: "vinyl", image: vinylFlooringImage },
-  { name: "Wood Flooring", number: "11", gallery: "wood", image: woodFlooringImage },
-  { name: "Civil Works", number: "12", gallery: "civil", image: civilImage },
-  { name: "Grass Flooring", number: "13", gallery: "grass", image: grassFlooringImage },
-  { name: "Wallpapers", number: "14", gallery: "wallpaper", image: wallpaperImage },
-  { name: "Blinds", number: "15", gallery: "blinds", image: blindsImage },
-];
 
 const swatches = [
   { name: "Cotton Linen", className: "swatch-linen" },
@@ -245,7 +210,6 @@ function Logo() {
 function Index() {
   const [menuOpen, setMenuOpen] = useState(false);
   const [enquiryUrl, setEnquiryUrl] = useState<string | null>(null);
-  const [openService, setOpenService] = useState<Service | null>(null);
 
   const submitForm = (event: FormEvent<HTMLFormElement>) => {
     event.preventDefault();
@@ -350,12 +314,12 @@ function Index() {
           </div>
           <div className="service-grid">
             {services.map((service) => (
-              <button
-                type="button"
+              <Link
+                to="/services/$service"
+                params={{ service: serviceSlug(service) }}
                 className="service-tile"
                 key={service.name}
-                onClick={() => setOpenService(service)}
-                aria-label={`View ${service.name} gallery`}
+                aria-label={`View ${service.name} photos`}
               >
                 {service.position ? (
                   <div className={`sheet-crop ${service.position}`}>
@@ -369,16 +333,10 @@ function Index() {
                 <span className="service-number">{service.number}</span>
                 <span className="service-name">{service.name}</span>
                 <span className="service-arrow"><ArrowRight size={18} /></span>
-              </button>
+              </Link>
             ))}
           </div>
         </div>
-        <ServiceGallery
-          title={openService?.name ?? null}
-          photos={openService ? (serviceGalleries[openService.gallery] ?? []) : []}
-          video={openService ? serviceVideos[openService.gallery] : undefined}
-          onClose={() => setOpenService(null)}
-        />
       </section>
 
       <section id="materials" className="section site-shell">
