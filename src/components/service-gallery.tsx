@@ -1,17 +1,19 @@
 import * as DialogPrimitive from "@radix-ui/react-dialog";
 import { ArrowLeft, ArrowRight, ChevronLeft, ChevronRight, X } from "lucide-react";
-import { useEffect, useState } from "react";
-import type { GalleryPhoto } from "@/lib/service-galleries";
+import { useEffect, useRef, useState } from "react";
+import type { GalleryPhoto, GalleryVideo } from "@/lib/service-galleries";
 
 type ServiceGalleryProps = {
   title: string | null;
   photos: GalleryPhoto[];
+  video?: GalleryVideo | undefined;
   onClose: () => void;
 };
 
-export function ServiceGallery({ title, photos, onClose }: ServiceGalleryProps) {
+export function ServiceGallery({ title, photos, video, onClose }: ServiceGalleryProps) {
   const [active, setActive] = useState<number | null>(null);
   const count = photos.length;
+  const videoRef = useRef<HTMLVideoElement>(null);
 
   // Start each gallery on the grid, not on the last photo viewed elsewhere.
   useEffect(() => setActive(null), [title]);
@@ -28,6 +30,11 @@ export function ServiceGallery({ title, photos, onClose }: ServiceGalleryProps) 
     window.addEventListener("keydown", onKey);
     return () => window.removeEventListener("keydown", onKey);
   });
+
+  // Stop the music when a photo is opened over the video.
+  useEffect(() => {
+    if (active !== null) videoRef.current?.pause();
+  }, [active]);
 
   const enquire = () => {
     onClose();
@@ -65,6 +72,18 @@ export function ServiceGallery({ title, photos, onClose }: ServiceGalleryProps) 
               </DialogPrimitive.Close>
             </div>
           </header>
+
+          {video && (
+            <div className="gallery-video">
+              <video ref={videoRef} src={video.src} poster={video.poster} width={1280} height={720} controls playsInline preload="none" aria-label={video.title} />
+              <div>
+                <p className="eyebrow">See how it works</p>
+                <h3>{video.title}</h3>
+                <p>{video.text}</p>
+                <small>Illustrative video made with AI.</small>
+              </div>
+            </div>
+          )}
 
           <div className="gallery-grid">
             {photos.map((photo, index) => (

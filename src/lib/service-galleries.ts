@@ -8,6 +8,22 @@ const photo = (key: string, n: number, alt: string): GalleryPhoto => {
   return { thumb: `/gallery/${key}/${file}-thumb.jpg`, full: `/gallery/${key}/${file}.jpg`, alt };
 };
 
+export type GalleryVideo = { src: string; poster: string; title: string; text: string };
+
+// AI-generated with Google Gemini (26 Dec 2026).
+const motorisedCurtains: GalleryVideo = {
+  src: "/videos/motorised-curtains.mp4",
+  poster: "/videos/motorised-curtains.jpg",
+  title: "Motorised curtains",
+  text: "Press the remote and the curtains open by themselves. No pulling, no cords.",
+};
+
+// Video shown above the photos of a gallery.
+export const serviceVideos: Record<string, GalleryVideo> = {
+  curtains: motorisedCurtains,
+  blinds: motorisedCurtains,
+};
+
 export const serviceGalleries: Record<string, GalleryPhoto[]> = {
   kitchen: [
     photo("kitchen", 1, "White and brown kitchen cabinet"),

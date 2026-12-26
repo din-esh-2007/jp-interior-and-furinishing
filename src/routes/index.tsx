@@ -38,7 +38,7 @@ import greenBlind from "@/assets/recent-work/green-blind.jpg";
 import pinkCurtains from "@/assets/recent-work/pink-curtains.jpg";
 import { ServiceGallery } from "@/components/service-gallery";
 import { FloatingActions, SocialButtons, facebookUrl, instagramUrl } from "@/components/social-buttons";
-import { serviceGalleries } from "@/lib/service-galleries";
+import { serviceGalleries, serviceVideos } from "@/lib/service-galleries";
 
 export const Route = createFileRoute("/")({
   head: () => ({
@@ -376,6 +376,7 @@ function Index() {
         <ServiceGallery
           title={openService?.name ?? null}
           photos={openService ? (serviceGalleries[openService.gallery] ?? []) : []}
+          video={openService ? serviceVideos[openService.gallery] : undefined}
           onClose={() => setOpenService(null)}
         />
       </section>
