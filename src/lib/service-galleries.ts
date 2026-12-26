@@ -10,7 +10,7 @@ const photo = (key: string, n: number, alt: string): GalleryPhoto => {
 
 export type GalleryVideo = { src: string; poster: string; title: string; text: string };
 
-// AI-generated with Google Gemini (26 Dec 2026).
+// Both videos are AI-generated with Google Gemini (26 Dec 2026).
 const motorisedCurtains: GalleryVideo = {
   src: "/videos/motorised-curtains.mp4",
   poster: "/videos/motorised-curtains.jpg",
@@ -18,10 +18,17 @@ const motorisedCurtains: GalleryVideo = {
   text: "Press the remote and the curtains open by themselves. No pulling, no cords.",
 };
 
+const motorisedBlinds: GalleryVideo = {
+  src: "/videos/motorised-blinds.mp4",
+  poster: "/videos/motorised-blinds.jpg",
+  title: "Motorised blinds",
+  text: "Press the remote and the blinds roll up by themselves. No pulling, no cords.",
+};
+
 // Video shown above the photos of a gallery.
 export const serviceVideos: Record<string, GalleryVideo> = {
   curtains: motorisedCurtains,
-  blinds: motorisedCurtains,
+  blinds: motorisedBlinds,
 };
 
 export const serviceGalleries: Record<string, GalleryPhoto[]> = {
