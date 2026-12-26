@@ -39,7 +39,7 @@ export function ServiceGallery({ photos, video }: ServiceGalleryProps) {
             onClick={() => setActive(index)}
             aria-label={`View larger: ${photo.alt}`}
           >
-            <img src={photo.thumb} alt={photo.alt} width={600} height={450} loading="lazy" />
+            <img src={photo.thumb} alt={photo.alt} width={600} height={450} loading="lazy" decoding="async" />
           </button>
         ))}
       </div>

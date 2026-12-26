@@ -29,7 +29,8 @@ export function useSmoothAnchors() {
       return Math.max(0, Math.min(end, section.getBoundingClientRect().top + window.scrollY - margin));
     };
     const duration = Math.min(1500, 700 + Math.abs(target() - from) * 0.09);
-    const started = performance.now();
+    let elapsed = 0;
+    let last = performance.now();
     let frame = 0;
 
     const stop = () => {
@@ -38,7 +39,10 @@ export function useSmoothAnchors() {
       window.removeEventListener("touchstart", stop);
     };
     const tick = (now: number) => {
-      const progress = Math.min(1, Math.max(0, (now - started) / duration));
+      // A slow frame, such as while a large photo is decoded, delays the glide rather than making it leap ahead.
+      elapsed += Math.min(32, Math.max(0, now - last));
+      last = now;
+      const progress = Math.min(1, elapsed / duration);
       window.scrollTo({ top: from + (target() - from) * ease(progress), behavior: "instant" });
       if (progress < 1) frame = requestAnimationFrame(tick);
       else stop();

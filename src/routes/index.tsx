@@ -204,7 +204,7 @@ function ReviewCard({ review, copy = false }: { review: Review; copy?: boolean }
             <div className={`review-photos${photos.length === 1 ? " few" : ""}`}>
               {photos.map((photo, index) => (
                 <button type="button" key={photo.full} tabIndex={tabIndex} onClick={() => setActive(index)} aria-label={`View larger: ${photo.alt}`}>
-                  <img src={photo.thumb} alt="" width={520} height={520} loading="lazy" />
+                  <img src={photo.thumb} alt="" width={520} height={520} loading="lazy" decoding="async" />
                 </button>
               ))}
             </div>
@@ -342,7 +342,7 @@ function Index() {
           <a href="#visit" className="text-link">Plan your visit <ArrowRight size={17} /></a>
         </div>
         <figure className="about-image">
-          <img src={aboutImage} alt="JP furnishing consultation table and curtain collection" width={1024} height={1024} loading="lazy" />
+          <img src={aboutImage} alt="JP furnishing consultation table and curtain collection" width={1024} height={1024} loading="lazy" decoding="async" />
           <figcaption>Explore fabrics, finishes, and thoughtful combinations with our team.</figcaption>
         </figure>
       </section>
@@ -364,11 +364,11 @@ function Index() {
               >
                 {service.position ? (
                   <div className={`sheet-crop ${service.position}`}>
-                    <img src={servicesSheet} alt="" width={1920} height={1280} loading="lazy" />
+                    <img src={servicesSheet} alt="" width={1920} height={1280} loading="lazy" decoding="async" />
                   </div>
                 ) : (
                   <div className="sheet-crop">
-                    <img className="service-photo" src={service.image} alt="" width={900} height={980} loading="lazy" />
+                    <img className="service-photo" src={service.image} alt="" width={900} height={980} loading="lazy" decoding="async" />
                   </div>
                 )}
                 <span className="service-number">{service.number}</span>
@@ -383,7 +383,7 @@ function Index() {
       <section id="materials" className="section site-shell">
         <div className="materials-grid">
           <div className="materials-photo">
-            <img src={materialsImage} alt="Wall of curtain fabrics and blind samples in a range of textures" width={1536} height={1024} loading="lazy" />
+            <img src={materialsImage} alt="Wall of curtain fabrics and blind samples in a range of textures" width={1536} height={1024} loading="lazy" decoding="async" />
             <span className="image-label">The material library</span>
           </div>
           <div className="section-copy materials-copy">
@@ -413,7 +413,7 @@ function Index() {
             {portfolio.map((item) => (
               <figure className={`portfolio-item ${item.size}`} key={item.name}>
                 <div className={`sheet-crop ${item.position}`}>
-                  <img src={portfolioSheet} alt={item.name} width={1920} height={1280} loading="lazy" />
+                  <img src={portfolioSheet} alt={item.name} width={1920} height={1280} loading="lazy" decoding="async" />
                 </div>
                 <figcaption>{item.name}</figcaption>
               </figure>
